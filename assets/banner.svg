@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="eac-ubuntu-nvidia macOS dark banner">
+  <defs>
+    <linearGradient id="macSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D14"/>
+      <stop offset="55%" stop-color="#111724"/>
+      <stop offset="100%" stop-color="#0C111B"/>
+    </linearGradient>
+    <radialGradient id="macGlowTop" cx="84%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="macGlowBottom" cx="14%" cy="86%" r="46%">
+      <stop offset="0%" stop-color="#76B900" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#76B900" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="macGpuCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161E2E"/>
+      <stop offset="100%" stop-color="#101623"/>
+    </linearGradient>
+    <radialGradient id="macCardGlow" cx="50%" cy="45%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base Midnight macOS-style Container -->
+  <rect width="1200" height="360" rx="28" fill="url(#macSurface)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#macGlowTop)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#macGlowBottom)"/>
+  <!-- Sobrio azul-negro / slate outline -->
+  <rect x="1.5" y="1.5" width="1197" height="357" rx="27" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Left Column: Material You Typography & Tonal Chips -->
+  <!-- Eyebrow Tonal Pill -->
+  <rect x="56" y="42" width="310" height="30" rx="15" fill="#172033" stroke="#25324D" stroke-width="1"/>
+  <circle cx="74" cy="57" r="4.5" fill="#76B900"/>
+  <text x="88" y="61.5" font-family="SF Pro Display, Google Sans, Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#CBD5E1">LINUX  •  SECURE BOOT  •  NVIDIA</text>
+
+  <!-- Display Title & Subtitle -->
+  <text x="56" y="128" font-family="SF Pro Display, Google Sans, Inter, DejaVu Sans, sans-serif" font-size="52" font-weight="800" fill="#F8FAFC">eac-ubuntu-nvidia</text>
+  <text x="56" y="166" font-family="SF Pro Text, Google Sans, Inter, DejaVu Sans, sans-serif" font-size="19.5" font-weight="500" fill="#94A3B8">Guided Easy Anti-Cheat Linux v2 setup for Fortnite on Ubuntu &amp; Debian</text>
+
+  <!-- Tonal Chips -->
+  <g transform="translate(56, 194)" font-family="SF Pro Text, Google Sans, Inter, DejaVu Sans, sans-serif" font-size="13.5" font-weight="600">
+    <rect x="0" y="0" width="212" height="38" rx="19" fill="#161E2E" stroke="#26334D" stroke-width="1"/>
+    <circle cx="20" cy="19" r="4" fill="#38BDF8"/>
+    <text x="34" y="23.5" fill="#E2E8F0">Ubuntu 24.04 / 26.04</text>
+
+    <rect x="224" y="0" width="236" height="38" rx="19" fill="#161E2E" stroke="#26334D" stroke-width="1"/>
+    <circle cx="244" cy="19" r="4" fill="#76B900"/>
+    <text x="258" y="23.5" fill="#E2E8F0">Zorin OS • Mint • Debian</text>
+
+    <rect x="472" y="0" width="236" height="38" rx="19" fill="#161E2E" stroke="#26334D" stroke-width="1"/>
+    <circle cx="492" cy="19" r="4" fill="#34D399"/>
+    <text x="506" y="23.5" fill="#E2E8F0">Canonical Signed NVIDIA</text>
+  </g>
+
+  <!-- Bottom Tonal Command Container -->
+  <rect x="56" y="256" width="708" height="52" rx="26" fill="#121927" stroke="#25324D" stroke-width="1"/>
+  <rect x="68" y="266" width="118" height="32" rx="16" fill="#76B900"/>
+  <text x="127" y="287" text-anchor="middle" font-family="SF Pro Text, Google Sans, Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#090D14">ES / EN Guided</text>
+  <text x="204" y="287" font-family="SF Mono, JetBrains Mono, DejaVu Sans Mono, monospace" font-size="14" font-weight="500" fill="#94A3B8">sudo ./setup-eac-nvidia.sh  •  --guided  •  --experimental</text>
+
+  <!-- Right Column: Elevated macOS-Dark Card with GPU Icon -->
+  <g transform="translate(868, 42)">
+    <rect x="0" y="0" width="276" height="276" rx="32" fill="url(#macGpuCard)" stroke="#2A3852" stroke-width="1.5"/>
+    <rect x="0" y="0" width="276" height="276" rx="32" fill="url(#macCardGlow)"/>
+
+    <!-- GPU Card Illustration -->
+    <rect x="44" y="68" width="188" height="104" rx="18" fill="#0C111B" stroke="#475569" stroke-width="2.5"/>
+    <!-- Left I/O Bracket -->
+    <path d="M44 56 V186 M34 56 H44" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- PCIe Gold Contacts -->
+    <rect x="74" y="172" width="84" height="11" rx="3" fill="#F59E0B" fill-opacity="0.9"/>
+    <rect x="168" y="172" width="28" height="11" rx="3" fill="#F59E0B" fill-opacity="0.9"/>
+
+    <!-- Left Fan (NVIDIA Green) -->
+    <circle cx="98" cy="120" r="32" fill="#090D14" stroke="#76B900" stroke-width="2.8"/>
+    <circle cx="98" cy="120" r="8.5" fill="#A3E635"/>
+    <path d="M98 90 C110 96 112 108 98 120 M128 120 C122 132 110 134 98 120 M98 150 C86 144 84 132 98 120 M68 120 C74 108 86 106 98 120" fill="none" stroke="#76B900" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Right Fan (macOS Ice Blue) -->
+    <circle cx="178" cy="120" r="32" fill="#090D14" stroke="#38BDF8" stroke-width="2.8"/>
+    <circle cx="178" cy="120" r="8.5" fill="#7DD3FC"/>
+    <path d="M178 90 C190 96 192 108 178 120 M208 120 C202 132 190 134 178 120 M178 150 C166 144 164 132 178 120 M148 120 C154 108 166 106 178 120" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Bottom Tonal Label Pill -->
+    <rect x="52" y="218" width="172" height="30" rx="15" fill="#172033" stroke="#26334D" stroke-width="1"/>
+    <text x="138" y="237.5" text-anchor="middle" font-family="SF Mono, JetBrains Mono, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#CBD5E1">NVIDIA • EAC LINUX</text>
+  </g>
+</svg>

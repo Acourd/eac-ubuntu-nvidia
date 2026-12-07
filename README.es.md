@@ -1,5 +1,7 @@
 # eac-ubuntu-nvidia
 
+![eac-ubuntu-nvidia banner](assets/banner.svg)
+
 > [English](README.md) | **Español**
 
 Asistente guiado y bilingüe (**Español / English**) para configurar **Easy Anti-Cheat Linux v2 (Fortnite)** en **Ubuntu, Zorin OS, Linux Mint, Pop!_OS y Debian** con tarjetas **NVIDIA** y **UEFI Secure Boot**.
@@ -69,10 +71,38 @@ cat /proc/sys/kernel/kexec_load_disabled    # Debe devolver: 1
 ```
 
 ### Opción Práctica (Sin MOK) vs. Avanzada (MOK) — Nota importante
-- **Modo Guiado (`--guided`, por defecto):** Siempre usa **módulos pre-firmados por Ubuntu/Canonical** y retira módulos DKMS sin firma que estorben. **Ventaja:** cero pantallas azules en el arranque. Si tu kernel no tiene paquete pre-firmado, te avisa sin activar MOK a la fuerza.
-- **Modo Experimental (`--experimental`):** Te deja activar **llave MOK** (`MOK.der` en `/boot/efi/MOK.der`) si usas kernels custom sin paquete pre-firmado. **Ventaja:** una vez registrada la llave en UEFI, futuras compilaciones DKMS funcionan con Secure Boot — **Advertencia:** exige navegar la pantalla azul `MOK Management` al reiniciar:
+- **Modo Guiado (`--guided`, por defecto):** Siempre usa **módulos pre-firmados por Ubuntu/Canonical** y retira módulos DKMS sin firma que estorben. **Ventaja:** cero pantallas azules en el arranque. Además deja intactos tu menú/espera de GRUB y la persistencia del journal. Si tu kernel no tiene paquete pre-firmado, te avisa sin activar MOK a la fuerza.
+- **Modo Experimental (`--experimental`):** Te deja activar **llave MOK** (`MOK.der` en `/boot/efi/MOK.der`) si usas kernels custom sin paquete pre-firmado, así como ajustes opcionales de menú GRUB visible (3s) y logs persistentes (`/var/log/journal`). **Ventaja:** una vez registrada la llave en UEFI, futuras compilaciones DKMS funcionan con Secure Boot — **Advertencia:** exige navegar la pantalla azul `MOK Management` al reiniciar:
   - Elige **Enroll MOK** → **Continue** → **Yes** → escribe la contraseña temporal que creaste → **Reboot**.
   - Si tu BIOS solo muestra **Enroll key from disk** vs **Enroll hash from disk**: elige **Enroll key from disk** → **EFI** → **`MOK.der`** (nunca `hash`).
+
+---
+
+## Actualizaciones de Kernel y Daños Colaterales
+
+Los módulos pre-firmados por Canonical (`linux-modules-nvidia-<rama>-<kver>`) están firmados **para cada versión específica de kernel oficial**, no con una firma universal para cualquier kernel. Si una actualización instala un kernel más nuevo antes de que exista su paquete `linux-modules-nvidia-*` (o si instalas un kernel custom/mainline), Secure Boot bloqueará el módulo NVIDIA sin firma (`Key was rejected by service`) y ese kernel puede arrancar sin gráfica dedicada o sin pantalla.
+
+### 1. Cómo comprobar qué kernels tienen módulo NVIDIA firmado
+```bash
+uname -r                                  # Kernel que estás usando ahora
+ls /boot/vmlinuz-*                        # Todos los kernels instalados
+dpkg -l | grep linux-modules-nvidia       # Paquetes de módulos NVIDIA firmados
+```
+
+### 2. Daños colaterales al actualizar o desinstalar un kernel
+- **Nunca desinstales el kernel en uso (`uname -r`)** ni el **último kernel que sí funciona**: tu PC puede quedar sin poder arrancar.
+- **No borres archivos de `/boot` a mano** (`rm /boot/...`): usa siempre `apt` para no dejar entradas rotas en GRUB o `initramfs`.
+- **Cuidado con `apt autoremove`:** si arrancaste en un kernel nuevo donde falló NVIDIA, `autoremove` podría intentar borrar tu kernel anterior que sí funcionaba si no arrancas primero en él.
+- **Vigila el espacio libre en `/boot`:** acumular kernels viejos puede llenar `/boot` y provocar que una actualización de `initramfs` o de drivers quede a medias.
+
+### 3. Forma segura de recuperar y quitar un kernel problemático
+1. Reinicia y elige tu **kernel anterior que sí funciona** en GRUB (**Opciones avanzadas para Ubuntu/Zorin**).
+2. Comprueba que `nvidia-smi` responde bien en ese kernel de respaldo.
+3. Solo después de confirmar que ese kernel arranca sin fallos, purga el kernel problemático y actualiza GRUB:
+   ```bash
+   sudo apt purge linux-image-<version-problematica> linux-headers-<version-problematica>
+   sudo update-grub
+   ```
 
 ---
 

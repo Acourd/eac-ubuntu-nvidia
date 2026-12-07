@@ -16,10 +16,10 @@ UNINSTALL=0
 AUTO_YES=0
 SELECTED_BRANCH=""
 
-# Experimental toggles (1 = enabled, 0 = skipped)
+# Toggles (1 = enabled, 0 = skipped). Guided Mode keeps GRUB UX off by default.
 DO_EAC_CFG=1
 CUSTOM_EAC_LINE=""
-DO_GRUB_UX=1
+DO_GRUB_UX=0
 DO_NVIDIA=1
 NVIDIA_SIGN_STRATEGY="canonical" # canonical | mok
 
@@ -351,7 +351,7 @@ configure_experimental_options() {
     DO_EAC_CFG=0
   fi
 
-  if ask_yes_no "2) ¿Activar menú GRUB visible (3s) y logs persistentes (/var/log/journal)?" "2) Enable 3s visible GRUB menu and persistent logs (/var/log/journal)?" "y"; then
+  if ask_yes_no "2) [Diagnóstico opcional] ¿Activar menú GRUB visible (3s) y logs persistentes (/var/log/journal)?" "2) [Optional diagnostics] Enable 3s visible GRUB menu and persistent logs (/var/log/journal)?" "n"; then
     DO_GRUB_UX=1
   else
     DO_GRUB_UX=0
@@ -447,19 +447,39 @@ main() {
                       'Branch 595 detected. Switching to 580 is recommended to avoid DRM or signing issues.')"
   fi
 
+  # Check other installed kernels for missing signed NVIDIA packages
+  local other_kernels
+  other_kernels="$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|/boot/vmlinuz-||' | sort -u || true)"
+  if [[ -n "$other_kernels" ]]; then
+    local missing_k=""
+    while IFS= read -r kv; do
+      [[ -z "$kv" ]] && continue
+      if ! dpkg-query -W -f='${db:Status-Abbrev}\n' "linux-modules-nvidia-*-${kv}" 2>/dev/null | grep -q '^ii'; then
+        missing_k+="${kv} "
+      fi
+    done <<< "$other_kernels"
+    if [[ -n "$missing_k" ]]; then
+      badge_warn "$(msg "Kernels instalados sin módulo NVIDIA pre-firmado: ${missing_k}" \
+                        "Installed kernels without a pre-signed NVIDIA module: ${missing_k}")"
+      msg "    ${C_DIM}Si actualizas a un kernel sin módulo firmado, NVIDIA puede fallar con Secure Boot.${C_RESET}" \
+          "    ${C_DIM}If you boot into a kernel without a signed module, NVIDIA may fail under Secure Boot.${C_RESET}"
+    fi
+  fi
+
   if [[ "$MODE" == "experimental" ]]; then
     configure_experimental_options
   else
+    DO_GRUB_UX=0
     choose_driver_branch
     echo ""
-    msg "  ${C_BOLD}Resumen de lo que hará el Modo Guiado:${C_RESET}" \
-        "  ${C_BOLD}Summary of Guided Mode actions:${C_RESET}"
+    msg "  ${C_BOLD}Resumen de lo que hará el Modo Guiado (mínimo y limpio):${C_RESET}" \
+        "  ${C_BOLD}Summary of Guided Mode actions (minimal & clean):${C_RESET}"
     msg "    1. Configurar EAC Linux v2 en ${EAC_CFG} (con respaldo de ${GRUB_FILE})." \
         "    1. Configure EAC Linux v2 in ${EAC_CFG} (backing up ${GRUB_FILE})."
-    msg "    2. Activar menú GRUB visible (3s) y logs persistentes (/var/log/journal)." \
-        "    2. Enable 3s visible GRUB menu and persistent logs (/var/log/journal)."
-    msg "    3. Instalar NVIDIA ${SELECTED_BRANCH} con módulos firmados por Canonical." \
-        "    3. Install NVIDIA ${SELECTED_BRANCH} with Canonical pre-signed modules."
+    msg "    2. Instalar NVIDIA ${SELECTED_BRANCH} con módulos pre-firmados por Canonical (sin MOK)." \
+        "    2. Install NVIDIA ${SELECTED_BRANCH} with Canonical pre-signed modules (no MOK)."
+    msg "    ${C_DIM}Nota: Tu menú GRUB y logs no se modifican en Modo Guiado (disponible en --experimental).${C_RESET}" \
+        "    ${C_DIM}Note: Your GRUB menu and logs are untouched in Guided Mode (available in --experimental).${C_RESET}"
     echo ""
     confirm_or_exit "¿Deseas continuar y aplicar estos cambios?" "Do you want to continue and apply these changes?"
   fi

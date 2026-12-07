@@ -1,5 +1,7 @@
 # eac-ubuntu-nvidia
 
+![eac-ubuntu-nvidia banner](assets/banner.svg)
+
 > **English** | [Español](README.es.md)
 
 Guided, bilingual (**English / Español**) setup script to configure **Easy Anti-Cheat Linux v2 (Fortnite)** on **Ubuntu, Zorin OS, Linux Mint, Pop!_OS, and Debian** systems with **NVIDIA GPUs** and **UEFI Secure Boot**.
@@ -71,10 +73,38 @@ cat /proc/sys/kernel/kexec_load_disabled    # Must return: 1
 ```
 
 ### Practical (No-MOK) vs. Advanced (MOK) — Important Note
-- **Guided Mode (`--guided`, default):** Always prefers **Ubuntu/Canonical pre-signed modules** and removes conflicting unsigned DKMS modules. **Advantage:** zero blue BIOS screens on reboot. If your kernel has no pre-signed package, Guided Mode warns you instead of auto-triggering MOK.
-- **Experimental Mode (`--experimental`):** Lets you opt into **MOK key enrollment** (`MOK.der` copied to `/boot/efi/MOK.der`) if you run custom/newer kernels without pre-signed packages. **Advantage:** once enrolled in UEFI, future DKMS builds work automatically with Secure Boot — **Warning:** requires navigating the blue `MOK Management` screen on reboot:
+- **Guided Mode (`--guided`, default):** Always prefers **Ubuntu/Canonical pre-signed modules** and removes conflicting unsigned DKMS modules. **Advantage:** zero blue BIOS screens on reboot. It also leaves your GRUB timeout/menu visibility and systemd journal persistence untouched. If your kernel has no pre-signed package, Guided Mode warns you instead of auto-triggering MOK.
+- **Experimental Mode (`--experimental`):** Lets you opt into **MOK key enrollment** (`MOK.der` copied to `/boot/efi/MOK.der`) if you run custom/newer kernels without pre-signed packages, as well as optional GRUB 3s menu visibility and persistent journal logs (`/var/log/journal`). **Advantage:** once enrolled in UEFI, future DKMS builds work automatically with Secure Boot — **Warning:** requires navigating the blue `MOK Management` screen on reboot:
   - Choose **Enroll MOK** → **Continue** → **Yes** → enter the temporary password you created → **Reboot**.
   - If your firmware only shows **Enroll key from disk** vs **Enroll hash from disk**: pick **Enroll key from disk** → **EFI** → **`MOK.der`** (never `hash`).
+
+---
+
+## Kernel Updates & Removing Problematic Kernels (Collateral Risks)
+
+Canonical pre-signed modules (`linux-modules-nvidia-<branch>-<kver>`) are built **per kernel version**, not as one universal signature for every kernel. If a system update installs a newer kernel before its matching `linux-modules-nvidia-*` package is available (or if you install a custom/mainline kernel), Secure Boot will reject unsigned NVIDIA modules (`Key was rejected by service`) and you can lose GPU acceleration or display output on that kernel.
+
+### 1. Check which kernels have a Canonical-signed NVIDIA module
+```bash
+uname -r                                  # Currently running kernel
+ls /boot/vmlinuz-*                        # All installed kernels
+dpkg -l | grep linux-modules-nvidia       # Signed NVIDIA module packages installed
+```
+
+### 2. Collateral risks before removing a kernel
+- **Never remove the currently running kernel (`uname -r`)** or the **last working kernel** on the system; doing so can leave your PC unbootable.
+- **Don't delete `/boot` files manually** (`rm /boot/...`): always use `apt` so `initramfs` and GRUB entries stay consistent.
+- **Beware of `apt autoremove`:** if you just booted into a brand-new kernel whose NVIDIA driver failed, `autoremove` might try to remove the older working fallback kernel unless you protect or boot back into it first.
+- **Keep `/boot` free space healthy:** orphaned kernels can fill `/boot` and cause future `initramfs` or driver updates to fail halfway.
+
+### 3. Safe way to recover and remove an unsigned/problematic kernel
+1. Reboot and select your **previous working kernel** in GRUB (**Advanced options for Ubuntu/Zorin**).
+2. Confirm `nvidia-smi` works in that fallback kernel.
+3. Only after verifying the fallback kernel boots cleanly, remove the problematic kernel version and refresh GRUB:
+   ```bash
+   sudo apt purge linux-image-<problematic-version> linux-headers-<problematic-version>
+   sudo update-grub
+   ```
 
 ---
 
